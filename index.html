@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="Unicentro">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#121316" media="(prefers-color-scheme:dark)">
+<title>Máquina Unicentro Pokémon</title>
+<style>
+/* ---------- Colores ---------- */
+:root{
+  color-scheme:light dark;
+  --bg:#f5f6f8;--card:#fff;--ink:#16181d;--mut:#5d6470;--line:#e2e5ea;
+  --ac:#2a78d6;--ok:#1d8a4e;--bad:#c9352b;--warn:#fff3d6;--warnink:#6b4a00;--soft:#f0f2f5;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#121316;--card:#1b1d21;--ink:#f1f2f4;--mut:#a4abb6;--line:#30343b;
+  --ac:#3987e5;--ok:#3cb371;--bad:#ef6b61;--warn:#3a2e10;--warnink:#ffdf94;--soft:#24272c;
+}}
+
+/* ---------- Base ---------- */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",sans-serif}
+main{max-width:980px;margin:auto;padding:20px max(16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{font-size:22px;margin:0}
+h2{font-size:17px;margin:0 0 12px}
+.mut{color:var(--mut);font-size:14px}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:0 14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+
+/* ---------- Encabezado y períodos ---------- */
+header{display:flex;justify-content:space-between;gap:12px;align-items:center}
+#avi{font-size:14px;font-weight:600}
+#ref{min-width:112px;flex:none}
+#ref:disabled{opacity:.6}
+.per{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#fx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;max-width:460px}
+#fx[hidden]{display:none}
+#fx label{font-size:14px;color:var(--mut);min-width:0}
+#fx input{display:block;width:100%;min-height:46px;margin-top:4px;padding:0 10px;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:9px;-webkit-appearance:none;appearance:none}
+.av{background:var(--warn);color:var(--warnink);border-radius:9px;padding:10px 12px;margin:14px 0 0;font-size:14px}
+.av:empty{display:none}
+
+/* ---------- Secciones ---------- */
+.sec{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:28px 2px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid2>.card{margin-top:12px}
+
+/* Tarjetas de resumen */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi .l{font-size:13.5px;color:var(--mut)}
+.kpi .v{font-size:26px;font-weight:700;line-height:1.2;letter-spacing:-.01em;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12.5px;color:var(--mut)}
+.kpi.main{border:2px solid var(--ac)}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+
+/* Listas de valores */
+.big{font-size:34px;font-weight:700;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+dl{margin:12px 0 0;border-top:1px solid var(--line)}
+dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+dl div:last-child{border:0;font-weight:700;padding-bottom:0}
+dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+
+/* Inversión */
+.bl{display:flex;justify-content:space-between;gap:12px;margin:14px 0 6px;font-size:15px;flex-wrap:wrap}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac)}
+
+/* Proyecciones */
+#proy{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.es{border:1px solid var(--line);border-radius:10px;padding:12px}
+.es:first-child{border:2px solid var(--ac)}
+.es h3{font-size:15px;margin:0 0 8px}
+.es p{margin:0 0 8px;font-weight:600;font-variant-numeric:tabular-nums}
+.es p:last-child{margin:0}
+.es span{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+
+/* Gráfica */
+#graf{position:relative}
+#graf svg{display:block;width:100%;height:220px}
+#graf text{fill:var(--mut);font-size:12px}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:7px;padding:6px 9px;font-size:13px;white-space:nowrap;transform:translateX(-50%)}
+.hit{fill:transparent}.hit:hover+.b,.hit:focus+.b{opacity:.7}.hit:focus{outline:none}
+.b{fill:var(--ac);pointer-events:none}
+
+/* Tablas */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px 9px 0;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-weight:500;font-size:13px}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border:0}
+
+/* ---------- Celular ---------- */
+@media(max-width:820px){
+  .kpis{grid-template-columns:1fr 1fr}
+  #proy{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr;gap:0}
+}
+@media(max-width:480px){
+  h1{font-size:19px}
+  .per{display:grid;grid-template-columns:repeat(3,1fr)}
+  .per button{padding:0 4px;font-size:15px;line-height:1.2}
+  .card{padding:14px}
+  .kpi .v{font-size:22px}
+  .big{font-size:30px}
+  table{font-size:14px}
+  th,td{padding-right:8px}
+  th:last-child,td:last-child{padding-right:0}
+}
+</style>
+</head>
+<body>
+<main>
+
+  <!-- ===== Encabezado ===== -->
+  <header>
+    <div>
+      <h1>Máquina Unicentro Pokémon</h1>
+      <div class="mut" id="act" role="status">Esta vista previa no puede cargar las ventas. Abre la app en Chrome o Safari.</div>
+      <div id="avi" role="status"></div>
+    </div>
+    <button id="ref">Actualizar</button>
+  </header>
+
+  <div class="per" id="per" role="group" aria-label="Período"></div>
+  <div id="fx" hidden>
+    <label>Desde<input type="date" id="f1"></label>
+    <label>Hasta<input type="date" id="f2"></label>
+  </div>
+  <div class="av" id="err"></div>
+
+  <div id="todo" hidden>
+
+    <!-- ===== 1. Resumen del período ===== -->
+    <div class="sec">Resumen del período</div>
+    <div class="kpis">
+      <div class="kpi main"><div class="l">Total vendido</div><div class="v" id="total"></div><div class="s" id="cmp"></div></div>
+      <div class="kpi"><div class="l">Llega a la cuenta</div><div class="v" id="lle"></div><div class="s" id="llx"></div></div>
+      <div class="kpi"><div class="l">Ganancia neta</div><div class="v" id="gan"></div><div class="s" id="ganx"></div></div>
+      <div class="kpi"><div class="l">Ganancia sobre ventas</div><div class="v" id="pct"></div><div class="s" id="pctx"></div></div>
+    </div>
+
+    <div class="grid2">
+      <section class="card">
+        <h2>De dónde sale la ganancia</h2>
+        <dl id="neta"></dl>
+        <div class="av" id="falta"></div>
+      </section>
+      <section class="card">
+        <h2>Base para cubrir el canon</h2>
+        <div class="mut">Hay que vender mínimo</div>
+        <div class="big" id="bas"></div>
+        <div class="mut" id="basx"></div>
+        <dl id="basd"></dl>
+        <dl id="pdl"></dl>
+      </section>
+    </div>
+
+    <!-- ===== 2. Inversión y proyecciones ===== -->
+    <div class="sec">Inversión y proyecciones</div>
+    <section class="card">
+      <h2>Lo recuperado hasta hoy</h2>
+      <div id="ptxt"></div>
+      <div class="bl"><span>1. Máquina (se paga primero)</span><span id="mq"></span></div>
+      <div class="bar"><i id="mqb"></i></div>
+      <div class="bl"><span>2. Producto (se paga después)</span><span id="pr"></span></div>
+      <div class="bar"><i id="prb"></i></div>
+      <div id="proy"></div>
+      <div class="mut" id="pnota" style="margin-top:12px"></div>
+    </section>
+
+    <!-- ===== 3. Detalle de ventas ===== -->
+    <div class="sec">Detalle de ventas</div>
+    <section class="card"><h2 id="gt"></h2><div id="graf"></div></section>
+    <section class="card">
+      <h2>Ventas por producto</h2>
+      <div class="tw"><table>
+        <thead><tr><th>Producto</th><th class="n">Ventas</th><th class="n">Vendido</th><th class="n">Antes del canon</th></tr></thead>
+        <tbody id="prod"></tbody>
+      </table></div>
+    </section>
+    <section class="card">
+      <h2>Últimas ventas</h2>
+      <div class="tw"><table>
+        <thead><tr><th>Fecha</th><th>Hora</th><th>Producto</th><th class="n">Valor</th></tr></thead>
+        <tbody id="ult"></tbody>
+      </table></div>
+      <div class="mut" id="mas"></div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+/* =====================================================================
+   CONFIGURACIÓN DE LA MÁQUINA
+   Lo que se cambia a mano está aquí arriba.
+   ===================================================================== */
+(function () {
+
+// Comisión del datáfono (4,3 %).
+const COMISION_DATAFONO = 0.043;
+
+// Canon mensual. En la app se reparte por igual entre los días de cada mes.
+const CANON_MENSUAL = 1100000;
+
+// Inversión por recuperar: primero la máquina (al socio), después el producto.
+const INVERSION = { maquina: 22800000, producto: 12000000 };
+
+// Primer día de ventas normales (antes hubo pruebas y arranque).
+// La proyección promedia desde aquí, máximo 30 días.
+const PROYECTAR_DESDE = "2026-12-25";
+
+// Costo de cada producto según su número de selección en la máquina.
+// Si un costo cambia, agrega otra línea con la nueva fecha "desde";
+// las ventas viejas conservan el costo anterior.
+// Ejemplo: { seleccion: "28", producto: "Sobre X", costo: 15500, desde: "2026-12-23" },
+const COSTOS = [
+  { seleccion: "1",  producto: "", costo: 80500,  desde: "2026-12-23" },
+  { seleccion: "3",  producto: "", costo: 90000,  desde: "2026-12-23" },
+  { seleccion: "13", producto: "", costo: 35000,  desde: "2026-12-23" },
+  { seleccion: "15", producto: "", costo: 15000,  desde: "2026-12-23" },
+  { seleccion: "17", producto: "", costo: 15000,  desde: "2026-12-23" },
+  { seleccion: "19", producto: "", costo: 95000,  desde: "2026-12-23" },
+  { seleccion: "21", producto: "", costo: 35000,  desde: "2026-12-23" },
+  { seleccion: "25", producto: "", costo: 19800,  desde: "2026-12-23" },
+  { seleccion: "26", producto: "", costo: 19800,  desde: "2026-12-23" },
+  { seleccion: "27", producto: "", costo: 15500,  desde: "2026-12-23" },
+  { seleccion: "28", producto: "", costo: 15500,  desde: "2026-12-23" },
+  { seleccion: "29", producto: "", costo: 15500,  desde: "2026-12-23" },
+  { seleccion: "30", producto: "", costo: 15500,  desde: "2026-12-23" },
+  { seleccion: "31", producto: "", costo: 15500,  desde: "2026-12-23" },
+  { seleccion: "32", producto: "", costo: 20500,  desde: "2026-12-23" },
+  { seleccion: "33", producto: "", costo: 20500,  desde: "2026-12-23" },
+  { seleccion: "34", producto: "", costo: 19800,  desde: "2026-12-23" },
+  { seleccion: "37", producto: "", costo: 0,      desde: "2026-12-23" },
+  { seleccion: "38", producto: "", costo: 6500,   desde: "2026-12-23" },
+  { seleccion: "39", producto: "", costo: 0,      desde: "2026-12-23" },
+  { seleccion: "41", producto: "", costo: 20500,  desde: "2026-12-23" },
+  { seleccion: "42", producto: "", costo: 20500,  desde: "2026-12-23" },
+  { seleccion: "43", producto: "", costo: 20000,  desde: "2026-12-23" },
+  { seleccion: "44", producto: "", costo: 20000,  desde: "2026-12-23" },
+  { seleccion: "45", producto: "", costo: 20500,  desde: "2026-12-23" },
+  { seleccion: "46", producto: "", costo: 16500,  desde: "2026-12-23" },
+  { seleccion: "49", producto: "", costo: 48000,  desde: "2026-12-23" },
+  { seleccion: "51", producto: "", costo: 48000,  desde: "2026-12-23" },
+  { seleccion: "53", producto: "", costo: 18500,  desde: "2026-12-23" },
+  { seleccion: "54", producto: "", costo: 18500,  desde: "2026-12-23" },
+  { seleccion: "55", producto: "", costo: 600,    desde: "2026-12-23" },
+  { seleccion: "56", producto: "", costo: 19800,  desde: "2026-12-23" },
+  { seleccion: "61", producto: "", costo: 170000, desde: "2026-12-23" },
+  { seleccion: "63", producto: "", costo: 197000, desde: "2026-12-23" },
+  { seleccion: "65", producto: "", costo: 48000,  desde: "2026-12-23" },
+];
+
+// Ventas de prueba que no cuentan (fecha, hora y selección exactas).
+const PRUEBAS = [
+  { fecha: "2026-12-23", hora: "11:57:53", seleccion: "1" },  // $50
+  { fecha: "2026-12-24", hora: "17:36:59", seleccion: "42" }, // $6.550
+];
+
+/* =====================================================================
+   CONEXIÓN CON INSSA CS (no hace falta tocar nada de aquí para abajo)
+   ===================================================================== */
+const API = "https://2jtf0lbk5g.execute-api.us-east-1.amazonaws.com/prod/rptxcuentaget3";
+const SERIAL = "AE0056"; // Máquina Unicentro Pokémon
+const DESDE = "2026-12-23";
+const CACHE_MS = 2 * 60 * 1000;
+let cache = null, enCurso = null;
+
+const hoyBogota = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date());
+
+function costoDe(seleccion, fecha) {
+  return COSTOS.filter(c => String(c.seleccion) === seleccion && c.desde <= fecha)
+    .sort((a, b) => b.desde.localeCompare(a.desde))[0] || null;
+}
+
+function limpiar(filas) {
+  const vistos = new Set();
+  return filas
+    .filter(f => f.serial === SERIAL && !vistos.has(f._id) && vistos.add(f._id))
+    .map(f => {
+      const [m, d, a] = f.fecha.split("/");
+      const fecha = `${a}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+      const seleccion = String(f.seleccion), valor = Number(f.valor);
+      if (!/^\d{4}-\d\d-\d\d$/.test(fecha) || !Number.isFinite(valor)) throw new Error("Formato de venta inesperado");
+      const c = costoDe(seleccion, fecha);
+      return {
+        fecha, hora: f.hora, seleccion, producto: c?.producto || null, valor,
+        comision: f.tipoTransaccion === "Datáfono" ? valor * COMISION_DATAFONO : 0,
+        costo: typeof c?.costo === "number" ? c.costo : null,
+      };
+    })
+    .filter(v => v.fecha >= DESDE && !PRUEBAS.some(p => p.fecha === v.fecha && p.hora === v.hora && p.seleccion === v.seleccion))
+    .sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
+}
+
+async function consultar(env) {
+  const q = new URLSearchParams({
+    userId: env.INSSACS_USER_ID, idcliente: env.INSSACS_CLIENTE_ID, nitcuenta: env.INSSACS_CUENTA_ID,
+    fechainicial: DESDE + " 00:00:01", fechafinal: hoyBogota() + " 23:59:59",
+  });
+  const r = await fetch(API + "?" + q, AbortSignal.timeout ? { signal: AbortSignal.timeout(25000) } : {});
+  if (!r.ok) throw new Error("Inssacs respondió " + r.status);
+  const j = await r.json();
+  if (j.error || !Array.isArray(j.res)) throw new Error("Respuesta inesperada de Inssacs");
+  return { ventas: limpiar(j.res), canon: CANON_MENSUAL, inversion: INVERSION, proyectarDesde: PROYECTAR_DESDE, actualizado: Date.now() };
+}
+
+async function datos(env, forzar) {
+  if (!forzar && cache && Date.now() - cache.actualizado < CACHE_MS) return { ...cache, atrasado: false };
+  try {
+    if (!enCurso) enCurso = consultar(env).finally(() => { enCurso = null; });
+    cache = await enCurso;
+    return { ...cache, atrasado: false };
+  } catch (e) {
+    console.error("Falló la consulta:", e.message);
+    if (cache) return { ...cache, atrasado: true };
+    throw e;
+  }
+}
+
+window.traerVentas = async forzar => ({
+  ...await datos({
+    INSSACS_USER_ID: "6afe02259549a7d08d3279af",
+    INSSACS_CLIENTE_ID: "6afe02259549a7d08d3279ae",
+    INSSACS_CUENTA_ID: "6b04437e8b7a1c1981867c52",
+  }, forzar),
+  hoy: hoyBogota(), desde: DESDE,
+});
+})();
+</script>
+
+<script>
+/* =====================================================================
+   PANTALLA
+   ===================================================================== */
+var $ = function (i) { return document.getElementById(i); };
+var D = null, P = "hoy";
+
+/* ---------- Utilidades ---------- */
+var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+var pesos = function (n) { return (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("es-CO"); };
+var mover = function (f, n) { var d = new Date(f + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+var dia = function (f) { return new Date(f + "T12:00:00Z").toLocaleDateString("es-CO", { day: "numeric", month: "short", timeZone: "UTC" }); };
+var suma = function (a, k) { return a.reduce(function (s, v) { return s + v[k]; }, 0); };
+var nom = function (v) { return v.producto || "Selección " + v.seleccion; };
+var fila = function (x, y) { return "<div><dt>" + x + "</dt><dd>" + y + "</dd></div>"; };
+function pc(x, t) { return t ? (x / t * 100).toLocaleString("es-CO", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%" : "—"; }
+function diaDatos() { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date(D.actualizado)); }
+
+/* ---------- Períodos ---------- */
+var PERIODOS = [["hoy", "Hoy"], ["ayer", "Ayer"], ["7", "7 días"], ["mes", "Este mes"], ["todo", "Desde el inicio"], ["fechas", "Elegir fechas"]];
+$("per").innerHTML = PERIODOS.map(function (p) { return '<button data-p="' + p[0] + '">' + p[1] + "</button>"; }).join("");
+$("per").onclick = function (e) { var p = e.target.dataset.p; if (p) { P = p; pintar(); } };
+$("ref").onclick = function () { cargar(true); };
+$("f1").onchange = $("f2").onchange = function () { pintar(); };
+
+function rango() {
+  var h = D.hoy;
+  if (P == "hoy") return [h, h];
+  if (P == "ayer") return [mover(h, -1), mover(h, -1)];
+  if (P == "7") return [mover(h, -6), h];
+  if (P == "mes") return [h.slice(0, 8) + "01", h];
+  if (P == "fechas") {
+    var x = $("f1").value || D.desde, y = $("f2").value || h;
+    if (x > y) { var z = x; x = y; y = z; }
+    if (y > h) y = h;
+    if (y < D.desde) y = D.desde;
+    if (x > h) x = h;
+    return [x, y];
+  }
+  return [D.desde, h];
+}
+
+/* ---------- Cálculos ---------- */
+function entre(a, b) { return D.ventas.filter(function (v) { return v.fecha >= a && v.fecha <= b; }); }
+function neto(a) {
+  var c = a.filter(function (v) { return v.costo !== null; });
+  return { n: c.length, v: suma(c, "valor") - suma(c, "comision") - suma(c, "costo"), costo: suma(c, "costo") };
+}
+function canon(a, b) {
+  var s = 0;
+  for (var d = a; d <= b; d = mover(d, 1)) s += D.canon / new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7), 0)).getUTCDate();
+  return s;
+}
+function tiempo(m) {
+  if (!isFinite(m)) return "No alcanza";
+  var d = new Date(D.hoy + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + Math.ceil(m * 30));
+  var a = Math.floor(Math.round(m) / 12), r = Math.round(m) % 12;
+  var t = m < 1 ? "Menos de 1 mes"
+    : m < 11.95 ? m.toLocaleString("es-CO", { maximumFractionDigits: 1 }) + " meses"
+    : a ? a + (a == 1 ? " año" : " años") + (r ? " y " + r + (r == 1 ? " mes" : " meses") : "")
+    : r + (r == 1 ? " mes" : " meses");
+  return t + "<span>" + d.toLocaleDateString("es-CO", { month: "short", year: "numeric", timeZone: "UTC" }) + "</span>";
+}
+
+/* ---------- Inversión, proyecciones y base del canon ---------- */
+function proyectar() {
+  var I = D.inversion;
+  var hora = +new Date(D.actualizado).toLocaleTimeString("en-GB", { timeZone: "America/Bogota" }).slice(0, 2);
+  var dd = diaDatos(), fin = hora >= 20 ? dd : mover(dd, -1), ini = mover(fin, -29);
+  if (ini < D.proyectarDesde) ini = D.proyectarDesde;
+  var dias = Math.round((new Date(fin) - new Date(ini)) / 864e5) + 1, a = entre(ini, fin), n = neto(a);
+  var vd = suma(a, "valor") / dias, gd = n.v / dias;
+
+  // Lo recuperado: primero la máquina, después el producto
+  var ac = Math.max(0, neto(D.ventas).v - canon(D.desde, D.hoy));
+  var pm = Math.min(ac, I.maquina), pp = Math.min(ac - pm, I.producto);
+  $("mq").textContent = pesos(pm) + " de " + pesos(I.maquina) + " (" + pc(pm, I.maquina) + ")";
+  $("mqb").style.width = pm / I.maquina * 100 + "%";
+  $("pr").textContent = pesos(pp) + " de " + pesos(I.producto) + " (" + pc(pp, I.producto) + ")";
+  $("prb").style.width = pp / I.producto * 100 + "%";
+
+  // Escenarios
+  var E = [["Promedio actual", 1], ["Si vende 30% más", 1.3], ["Si vende 50% más", 1.5], ["Si vende el doble", 2]].map(function (e) {
+    var g = gd * 30 * e[1] - D.canon, q = function (x) { return x <= 0 ? 0 : g > 0 ? x / g : Infinity; };
+    return { n: e[0], p: e[1], v: vd * 30 * e[1], g: g, m: q(I.maquina - pm), t: q(I.maquina + I.producto - pm - pp) };
+  });
+  var li = function (t, v) { return "<p><span>" + t + "</span>" + v + "</p>"; }, pag = function (m) { return m === 0 ? "Pagado" : tiempo(m); };
+  $("proy").innerHTML = E.map(function (e) {
+    return '<div class="es"><h3>' + e.n + "</h3>" + li("Ventas al día", pesos(vd * e.p)) + li("Ventas al mes", pesos(e.v)) +
+      li("Ganancia al mes", pesos(e.g)) + li("Máquina pagada en", pag(e.m)) + li("Máquina y producto en", pag(e.t)) + "</div>";
+  }).join("");
+
+  // Base para cubrir el canon
+  var x = E[0], eq = gd > 0 ? D.canon / 30 / (gd / vd) : 0;
+  $("bas").textContent = eq ? pesos(eq) + " al día" : "No alcanza";
+  $("basx").textContent = eq ? "Con eso se pagan los productos vendidos, el datáfono y el canon de " + pesos(D.canon) + " al mes, sin ganancia."
+    : "Con los precios y costos actuales no queda ganancia para el canon.";
+  $("basd").innerHTML = eq ? fila("Base al mes", pesos(eq * 30)) + fila("Promedio actual", pesos(vd) + " al día") +
+    fila(vd >= eq ? "Por encima de la base" : "Falta para la base", pesos(Math.abs(vd - eq)) + " al día") : "";
+
+  $("ptxt").textContent = "En promedio se venden " + pesos(vd) + " al día. " + (x.m === 0 ? "La máquina ya está pagada."
+    : isFinite(x.m) ? "Si se mantiene ese ritmo, la máquina se paga en unos " + Math.max(1, Math.round(x.m)) + " meses."
+    : "A ese ritmo, la ganancia no alcanza para pagar la máquina.");
+  $("pnota").textContent = "El promedio sale de " + dias + (dias == 1 ? " día" : " días") + " de ventas. La ganancia al mes ya descuenta productos, datáfono y canon. " +
+    (dias < 21 ? "Todavía son pocos días y de Navidad, así que el promedio puede cambiar. " : "") +
+    "Supone que el costo de cada producto vendido se guarda para volver a surtir." +
+    (n.n < a.length ? " Hay ventas sin costo registrado que no suman ganancia." : "");
+}
+
+/* ---------- Pintar todo ---------- */
+function pintar() {
+  [].forEach.call($("per").children, function (b) { b.setAttribute("aria-pressed", b.dataset.p == P); });
+  $("fx").hidden = P != "fechas";
+  if (!D) return;
+  ["f1", "f2"].forEach(function (i) { $(i).min = D.desde; $(i).max = D.hoy; });
+  if (P == "fechas") { if (!$("f1").value) $("f1").value = D.desde; if (!$("f2").value) $("f2").value = D.hoy; }
+
+  var r = rango(); if (r[0] < D.desde) r[0] = D.desde;
+  var a = entre(r[0], r[1]), t = suma(a, "valor"), n = neto(a), com = suma(a, "comision"), can = canon(r[0], r[1]);
+  var full = n.n == a.length;
+  $("todo").hidden = false;
+
+  // Total vendido y comparación
+  $("total").textContent = pesos(t);
+  var c = a.length + (a.length == 1 ? " venta" : " ventas");
+  if (P == "hoy" && diaDatos() == D.hoy && mover(D.hoy, -1) >= D.desde) {
+    var ho = new Date(D.actualizado).toLocaleTimeString("en-GB", { timeZone: "America/Bogota" }), y = mover(D.hoy, -1);
+    c += " · ayer a esta hora: " + pesos(suma(entre(y, y).filter(function (v) { return v.hora <= ho; }), "valor"));
+  }
+  if (P == "ayer" && mover(r[0], -1) >= D.desde) c += " · el día anterior: " + pesos(suma(entre(mover(r[0], -1), mover(r[0], -1)), "valor"));
+  if (P == "7" && mover(D.hoy, -13) >= D.desde) c += " · 7 días anteriores: " + pesos(suma(entre(mover(D.hoy, -13), mover(D.hoy, -7)), "valor"));
+  if (P == "fechas") c += r[0] == r[1] ? " · " + dia(r[0]) : " · del " + dia(r[0]) + " al " + dia(r[1]);
+  $("cmp").textContent = c;
+
+  // Llega a la cuenta
+  $("lle").textContent = pesos(t - com);
+  $("llx").textContent = "menos " + pesos(com) + " del datáfono (4,3%)";
+
+  // Ganancia neta
+  var gn = full ? n.v - can : n.v;
+  $("gan").textContent = !a.length ? pesos(0) : n.n ? pesos(gn) : "Pendiente";
+  $("gan").className = "v " + (a.length && n.n ? (gn >= 0 ? "pos" : "neg") : "");
+  $("ganx").textContent = !a.length ? "Sin ventas" : full ? "ya descontados producto, datáfono y canon" : n.n ? "parcial: faltan costos" : "faltan costos";
+
+  // Porcentaje
+  $("pct").textContent = !a.length ? "—" : full ? pc(n.v, t) : "Pendiente";
+  $("pctx").textContent = !a.length ? "Sin ventas en este período." : full ? "de cada $100 " + (n.v >= 0 ? "quedan " : "se pierden ") + pesos(Math.abs(n.v) / t * 100) + ", sin contar el canon" : "faltan costos";
+
+  // Detalle
+  $("neta").innerHTML = fila("Total vendido", pesos(t)) + fila("Datáfono (4,3%)", pesos(-com)) +
+    fila("Costo de productos", n.n || !a.length ? pesos(-n.costo) : "Pendiente") +
+    (full ? fila("Canon (parte de estos días)", pesos(-can)) + fila("Ganancia neta", pesos(n.v - can))
+      : fila("Queda después del datáfono", pesos(t - com)) + fila("Ganancia neta", n.n ? pesos(n.v) + " (parcial)" : "Pendiente"));
+  $("falta").textContent = full ? "" : "Falta el costo del producto en " + (a.length - n.n) + " de " + a.length + " ventas." +
+    (n.n ? " La ganancia parcial solo cuenta las ventas que ya tienen costo." : "");
+  var al = D.ventas, nt = neto(al), tt = suma(al, "valor");
+  $("pdl").innerHTML = fila("Ganancia sobre ventas desde el inicio", nt.n == al.length ? pc(nt.v, tt) : "Pendiente");
+
+  proyectar();
+  grafica(a, r);
+
+  // Ventas por producto
+  var g = {};
+  a.forEach(function (v) { var k = nom(v); (g[k] = g[k] || []).push(v); });
+  $("prod").innerHTML = Object.keys(g).sort(function (x, y) { return suma(g[y], "valor") - suma(g[x], "valor"); }).map(function (k) {
+    var m = neto(g[k]);
+    return "<tr><td>" + esc(k) + '</td><td class="n">' + g[k].length + '</td><td class="n">' + pesos(suma(g[k], "valor")) +
+      '</td><td class="n">' + (m.n == g[k].length ? pesos(m.v) : "Falta costo") + "</td></tr>";
+  }).join("") || '<tr><td colspan="4">Sin ventas en este período.</td></tr>';
+
+  // Últimas ventas
+  $("ult").innerHTML = a.slice(0, 50).map(function (v) {
+    return "<tr><td>" + dia(v.fecha) + "</td><td>" + esc(v.hora.slice(0, 5)) + "</td><td>" + esc(nom(v)) + '</td><td class="n">' + pesos(v.valor) + "</td></tr>";
+  }).join("") || '<tr><td colspan="4">Sin ventas en este período.</td></tr>';
+  $("mas").textContent = a.length > 50 ? "Se muestran las 50 más recientes de " + a.length + "." : "";
+}
+
+/* ---------- Gráfica ---------- */
+function grafica(a, r) {
+  var uno = r[0] == r[1], q = [], i, d;
+  if (uno) for (i = 0; i < 24; i++) q.push([i + ":00", a.filter(function (v) { return +v.hora.slice(0, 2) == i; })]);
+  else for (d = r[0]; d <= r[1]; d = mover(d, 1)) q.push([dia(d), a.filter(function (v) { return v.fecha == d; })]);
+  $("gt").textContent = uno ? "Ventas por hora" : "Ventas por día";
+
+  var W = Math.max(280, $("graf").clientWidth), H = 220, B = 190;
+  var m = Math.max.apply(null, q.map(function (x) { return suma(x[1], "valor"); }).concat(1));
+  var s = W / q.length, w = Math.min(24, Math.max(1, s - 2)), paso = Math.ceil(q.length * 48 / W);
+  var o = '<line x1="0" x2="' + W + '" y1="' + B + '" y2="' + B + '" stroke="var(--line)"/>';
+  q.forEach(function (x, j) {
+    var v = suma(x[1], "valor"), h = v / m * (B - 34), X = j * s + (s - w) / 2, R = Math.min(4, w / 2, h);
+    var et = x[0] + ": " + pesos(v) + ", " + x[1].length + (x[1].length == 1 ? " venta" : " ventas");
+    o += '<rect class="hit" tabindex="0" role="img" aria-label="' + et + '" data-t="' + et + '" data-x="' + (j * s + s / 2) + '" x="' + j * s + '" y="0" width="' + s + '" height="' + B + '"/>';
+    if (v) o += '<path class="b" d="M' + X + " " + B + "V" + (B - h + R) + "q0 " + -R + " " + R + " " + -R + "h" + (w - 2 * R) + "q" + R + " 0 " + R + " " + R + "V" + B + 'Z"/>';
+    if (j % paso == 0) o += '<text x="' + (j * s + s / 2) + '" y="' + (B + 19) + '" text-anchor="' + (j == 0 && s < 40 ? "start" : "middle") + '">' + x[0] + "</text>";
+  });
+  $("graf").innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '">' + o + '</svg><div id="tip" hidden></div>';
+  var ver = function (e) {
+    var k = e.target.dataset && e.target.dataset.t, T = $("tip");
+    T.hidden = !k;
+    if (k) { T.textContent = k; var z = T.offsetWidth / 2; T.style.left = Math.max(z, Math.min(W - z, +e.target.dataset.x)) + "px"; }
+  };
+  $("graf").onmouseover = ver; $("graf").onfocusin = ver; $("graf").onclick = ver;
+  $("graf").onmouseleave = function () { $("tip").hidden = true; };
+}
+
+/* ---------- Cargar ventas ---------- */
+var avT;
+function aviso(t) { $("avi").textContent = t; clearTimeout(avT); avT = setTimeout(function () { $("avi").textContent = ""; }, 6000); }
+
+function cargar(manual) {
+  manual = manual === true;
+  var antes = D ? D.ventas.length : null;
+  $("ref").disabled = true;
+  if (manual) { $("ref").textContent = "Buscando…"; $("avi").textContent = ""; }
+  return traerVentas(manual).then(function (j) {
+    D = j;
+    $("act").textContent = "Actualizado: " + new Date(j.actualizado).toLocaleString("es-CO", { timeZone: "America/Bogota", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", second: "2-digit" });
+    if (manual && !j.atrasado) {
+      var k = antes === null ? 0 : j.ventas.length - antes;
+      aviso(k > 0 ? (k == 1 ? "1 venta nueva" : k + " ventas nuevas") : "Al día: no hay ventas nuevas");
+    }
+    $("err").textContent = j.atrasado ? "Inssacs no responde. Estos son los últimos datos recibidos." : "";
+    pintar();
+  }).catch(function () {
+    if (!D) $("act").textContent = "Sin datos";
+    $("err").textContent = "No se pudieron actualizar las ventas. Se intentará de nuevo en 5 minutos.";
+  }).finally(function () {
+    $("ref").disabled = false; $("ref").textContent = "Actualizar";
+  });
+}
+
+/* ---------- Arranque ---------- */
+$("act").textContent = "Cargando ventas…";
+pintar();
+cargar();
+addEventListener("pageshow", function (e) { if (e.persisted) cargar(); });
+setInterval(cargar, 3e5);
+document.addEventListener("visibilitychange", function () { if (!document.hidden) cargar(); });
+var rt;
+addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(pintar, 150); });
+</script>
+</body>
+</html>
