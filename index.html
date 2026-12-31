@@ -283,10 +283,18 @@ function costoDe(seleccion, fecha) {
     .sort((a, b) => b.desde.localeCompare(a.desde))[0] || null;
 }
 
+// INSSA a veces manda el _id como texto y a veces como objeto: se usa una llave que sirva en los dos casos.
+function idDe(f) {
+  const id = f._id;
+  if (typeof id === "string") return id;
+  if (id && id.buffer) return Object.values(id.buffer).join(".");
+  return [f.fecha, f.hora, f.serial, f.seleccion, f.valor].join("|");
+}
+
 function limpiar(filas) {
   const vistos = new Set();
   return filas
-    .filter(f => f.serial === SERIAL && !vistos.has(f._id) && vistos.add(f._id))
+    .filter(f => { const k = idDe(f); return f.serial === SERIAL && !vistos.has(k) && vistos.add(k); })
     .map(f => {
       const [m, d, a] = f.fecha.split("/");
       const fecha = `${a}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
@@ -311,8 +319,9 @@ async function consultar(env) {
   const r = await fetch(API + "?" + q, AbortSignal.timeout ? { signal: AbortSignal.timeout(25000) } : {});
   if (!r.ok) throw new Error("Inssacs respondió " + r.status);
   const j = await r.json();
-  if (j.error || !Array.isArray(j.res)) throw new Error("Respuesta inesperada de Inssacs");
-  return { ventas: limpiar(j.res), canon: CANON_MENSUAL, inversion: INVERSION, proyectarDesde: PROYECTAR_DESDE, actualizado: Date.now() };
+  const filas = Array.isArray(j.data) ? j.data : j.res;
+  if (j.error || !Array.isArray(filas)) throw new Error("Respuesta inesperada de Inssacs");
+  return { ventas: limpiar(filas), canon: CANON_MENSUAL, inversion: INVERSION, proyectarDesde: PROYECTAR_DESDE, actualizado: Date.now() };
 }
 
 async function datos(env, forzar) {
